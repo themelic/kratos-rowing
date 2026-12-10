@@ -17,6 +17,40 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+//  async function handleSubmit(e: React.FormEvent) {
+//    e.preventDefault();
+//    setError('');
+
+//    if (inviteCode.trim() !== process.env.NEXT_PUBLIC_CLUB_INVITE_CODE) {
+//      setError('Kulüp davet kodu hatalı.');
+//      return;
+//    }
+
+//    setLoading(true);
+//    const { data, error: signUpError } = await supabase.auth.signUp({ email, password });
+//
+//    if (signUpError || !data.user) {
+//      setError(signUpError?.message || 'Kayıt başarısız.');
+//      setLoading(false);
+//      return;
+//    }
+
+//    const { error: profileError } = await supabase.from('profiles').insert({
+//      id: data.user.id,
+//      full_name: fullName.trim(),
+//      birth_year: parseInt(birthYear, 10),
+//      gender,
+//      role,
+//    });
+
+//    if (profileError) {
+//      setError(profileError.message);
+//      setLoading(false);
+//      return;
+//    }
+
+//    router.push('/dashboard');
+//  }
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
@@ -27,24 +61,21 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
-    const { data, error: signUpError } = await supabase.auth.signUp({ email, password });
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName.trim(),
+          birth_year: parseInt(birthYear, 10),
+          gender,
+          role,
+        },
+      },
+    });
 
     if (signUpError || !data.user) {
       setError(signUpError?.message || 'Kayıt başarısız.');
-      setLoading(false);
-      return;
-    }
-
-    const { error: profileError } = await supabase.from('profiles').insert({
-      id: data.user.id,
-      full_name: fullName.trim(),
-      birth_year: parseInt(birthYear, 10),
-      gender,
-      role,
-    });
-
-    if (profileError) {
-      setError(profileError.message);
       setLoading(false);
       return;
     }
