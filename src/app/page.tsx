@@ -7,7 +7,7 @@ import PocModal from '@/components/PocModal';
 
 export default function LeaderboardPage() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [distance, setDistance] = useState<1000 | 2000 | 5000>(2000);
+  const [distance, setDistance] = useState<1000 | 2000 | 3000 | 5000>(2000);
   const [useHandicap, setUseHandicap] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [pocUrl, setPocUrl] = useState<string | null>(null);
@@ -50,7 +50,7 @@ export default function LeaderboardPage() {
 
         <div className="toolbar">
           <div className="tab-group">
-            {([1000, 2000, 5000] as const).map((d) => (
+            {([1000, 2000, 3000, 5000] as const).map((d) => (
               <button
                 key={d}
                 className={`btn btn-outline ${distance === d ? 'active' : ''}`}
