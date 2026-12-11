@@ -26,7 +26,7 @@ export function exportWorkoutsJSON(workouts: Workout[]) {
     pace: formatSecondsToTime(w.pace_seconds),
     tempo_spm: w.stroke_rate,
     nabiz_bpm: w.heart_rate,
-    poc_url: w.poc_image_url,
+    poc_url: w.poc_image_url  || 'Yok',
   }));
 
   triggerDownload(JSON.stringify(formatted, null, 2), `kratos-kayitlar-${Date.now()}.json`, 'application/json');
@@ -53,7 +53,7 @@ export function exportWorkoutsCSV(workouts: Workout[]) {
     formatSecondsToTime(w.pace_seconds),
     w.stroke_rate,
     w.heart_rate,
-    w.poc_image_url,
+    w.poc_image_url || 'Yok',
   ].join(','));
 
   const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
