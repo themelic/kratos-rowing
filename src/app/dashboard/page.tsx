@@ -395,9 +395,10 @@ export default function DashboardPage() {
             </div>
             <div className="form-group">
               <label>Mesafe</label>
-              <select value={distance} onChange={(e) => setDistance(Number(e.target.value) as 1000 | 2000 | 5000)}>
+              <select value={distance} onChange={(e) => setDistance(Number(e.target.value) as 1000 | 2000 | 3000 | 5000)}>
                 <option value={1000}>1000m</option>
                 <option value={2000}>2000m</option>
+                <option value={3000}>3000m</option>
                 <option value={5000}>5000m</option>
               </select>
             </div>
@@ -452,7 +453,7 @@ export default function DashboardPage() {
               {chartHandicap ? 'Handikaplı' : 'Ham Süre'}
             </button>
 
-            {([1000, 2000, 5000] as const).map((d) => (
+            {([1000, 2000, 3000, 5000] as const).map((d) => (
               <button
                 key={d}
                 type="button"
@@ -514,6 +515,7 @@ export default function DashboardPage() {
               <option value="ALL">Tümü</option>
               <option value="1000">1000m</option>
               <option value="2000">2000m</option>
+              <option value="3000">3000m</option>
               <option value="5000">5000m</option>
             </select>
           </div>
