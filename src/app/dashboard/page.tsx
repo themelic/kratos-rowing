@@ -26,8 +26,8 @@ export default function DashboardPage() {
   
   const [profile, setProfile] = useState<Profile | null>(null);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [selectedAthleteId, setSelectedAthleteId] = useState<string>('');
-  const [chartDistance, setChartDistance] = useState<1000 | 2000 | 5000>(2000);
+  //const [selectedAthleteId, setSelectedAthleteId] = useState<string>('');
+  //const [chartDistance, setChartDistance] = useState<1000 | 2000 | 5000>(2000);
   const [pocUrl, setPocUrl] = useState<string | null>(null);
 
     // Form ve Düzenleme State
