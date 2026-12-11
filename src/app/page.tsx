@@ -108,9 +108,17 @@ export default function LeaderboardPage() {
                     <td>{item.stroke_rate} spm</td>
                     <td>{formatDateTR(item.workout_date)}</td>
                     <td>
-                      <button className="btn btn-outline" style={{ padding: '0.2rem 0.5rem', fontSize: '0.78rem' }} onClick={() => setPocUrl(item.poc_image_url)}>
-                        Görsel
-                      </button>
+                      {item.poc_image_url ? (
+                        <button
+                          className="btn btn-outline"
+                          style={{ padding: '0.2rem 0.5rem', fontSize: '0.78rem' }}
+                          onClick={() => setPocUrl(item.poc_image_url)}
+                        >
+                          Görsel
+                        </button>
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)' }}>—</span>
+                      )}
                     </td>
                   </tr>
                 ))
