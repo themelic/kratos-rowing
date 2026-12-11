@@ -26,7 +26,7 @@ const WRM_1X_PARAMS = {
 
 export function calculateHandicappedSeconds(
   rawSeconds: number,
-  distance: 1000 | 2000 | 5000,
+  distance: 1000 | 2000 | 3000 | 5000,
   birthYear: number,
   gender: 'M' | 'F',
   workoutYear = new Date().getFullYear()
