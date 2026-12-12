@@ -113,7 +113,7 @@ export default function RegisterPage() {
           <label>Rol</label>
           <select value={role} onChange={(e) => setRole(e.target.value as 'athlete' | 'coach')}>
             <option value="athlete">Sporcu</option>
-            <option value="coach" hidden>Antrenör / Yönetici</option>
+            <!--option value="coach">Antrenör / Yönetici</option-->
           </select>
         </div>
         <div className="form-group">
