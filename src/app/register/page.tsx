@@ -11,7 +11,7 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
   const [birthYear, setBirthYear] = useState('1985');
   const [gender, setGender] = useState<'M' | 'F'>('M');
-  const [role, setRole] = useState<'athlete' | 'coach'>('athlete');
+  const role = 'athlete';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -108,13 +108,6 @@ export default function RegisterPage() {
               <option value="F">Kadın</option>
             </select>
           </div>
-        </div>
-        <div className="form-group"">
-          <label>Rol</label>
-          <select value={role} onChange={(e) => setRole(e.target.value as 'athlete' | 'coach')}>
-            <option value="athlete">Sporcu</option>
-            <option value="coach">Antrenör / Yönetici</option>
-          </select>
         </div>
         <div className="form-group">
           <label>E-posta</label>
