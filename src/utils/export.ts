@@ -39,23 +39,28 @@ export function exportWorkoutsCSV(workouts: Workout[]) {
     'Handikapli Saniye', 'Pace', 'Tempo', 'Nabiz', 'PoC URL'
   ];
 
+  
+  // Türkçe Excel uyumu için ondalık noktaları virgüle çevirir
+  const formatNumTR = (n: number) => String(n).replace('.', ',');
+
   const rows = workouts.map((w) => [
-    `"${w.profiles?.full_name || ''}"`,
+    `"${(w.profiles?.full_name || '').replace(/"/g, '""')}"`,
     w.profiles?.birth_year || '',
     w.profiles?.gender || '',
     w.master_category,
     formatDateTR(w.workout_date),
     w.distance,
     formatSecondsToTime(w.raw_seconds),
-    w.raw_seconds,
+    formatNumTR(w.raw_seconds),
     formatSecondsToTime(w.handicapped_seconds),
-    w.handicapped_seconds,
+    formatNumTR(w.handicapped_seconds),
     formatSecondsToTime(w.pace_seconds),
     w.stroke_rate,
     w.heart_rate,
     w.poc_image_url || 'Yok',
-  ].join(','));
+  ].join(';'));
 
-  const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  // sep=; satırı hem Türkçe hem İngilizce Excel'e ayraç olarak noktalı virgül kullanmasını söyler
+  const csvContent = '\uFEFFsep=;\n' + [headers.join(';'), ...rows].join('\n');
   triggerDownload(csvContent, `kratos-kayitlar-${Date.now()}.csv`, 'text/csv;charset=utf-8;');
 }
