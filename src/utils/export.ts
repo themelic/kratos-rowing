@@ -26,7 +26,6 @@ export function exportWorkoutsJSON(workouts: Workout[]) {
     pace: formatSecondsToTime(w.pace_seconds),
     tempo_spm: w.stroke_rate,
     nabiz_bpm: w.heart_rate,
-    poc_url: w.poc_image_url  || 'Yok',
   }));
 
   triggerDownload(JSON.stringify(formatted, null, 2), `kratos-kayitlar-${Date.now()}.json`, 'application/json');
@@ -36,7 +35,7 @@ export function exportWorkoutsCSV(workouts: Workout[]) {
   const headers = [
     'Sporcu', 'Dogum Yili', 'Cinsiyet', 'Kategori', 'Tarih',
     'Mesafe (m)', 'Ham Sure', 'Ham Saniye', 'Handikapli Sure',
-    'Handikapli Saniye', 'Pace', 'Tempo', 'Nabiz', 'PoC URL'
+    'Handikapli Saniye', 'Pace', 'Tempo', 'Nabiz'
   ];
 
   
@@ -57,7 +56,6 @@ export function exportWorkoutsCSV(workouts: Workout[]) {
     formatSecondsToTime(w.pace_seconds),
     w.stroke_rate,
     w.heart_rate,
-    w.poc_image_url || 'Yok',
   ].join(';'));
 
   // sep=; satırı hem Türkçe hem İngilizce Excel'e ayraç olarak noktalı virgül kullanmasını söyler
