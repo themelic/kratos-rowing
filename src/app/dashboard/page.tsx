@@ -292,7 +292,7 @@ export default function DashboardPage() {
 
   // Gelişmiş Filtrelenmiş Kayıtlar
   const filteredWorkouts = useMemo(() => {
-    return workouts.filter((w) => {
+     const list = workouts.filter((w) => {
       if (profile?.role === 'coach' && selectedAthleteId !== 'ALL' && w.user_id !== selectedAthleteId) return false;
       if (filterDistance !== 'ALL' && w.distance !== Number(filterDistance)) return false;
       if (filterCategory !== 'ALL' && w.master_category !== filterCategory) return false;
