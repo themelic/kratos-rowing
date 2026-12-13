@@ -60,6 +60,27 @@ export default function DashboardPage() {
   const [filterPoc, setFilterPoc] = useState<'ALL' | 'WITH' | 'WITHOUT'>('ALL');
   const [dateFrom, setDateFrom] = useState<string>('');
   const [dateTo, setDateTo] = useState<string>('');
+  // Ana Kayıtlar Tablosu Sıralama State
+  type SortField = 'workout_date' | 'full_name' | 'distance' | 'master_category' | 'raw_seconds' | 'handicapped_seconds' | 'pace_seconds' | 'stroke_rate' | 'heart_rate';
+  const [sortField, setSortField] = useState<SortField>('workout_date');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+
+  function handleSort(field: SortField) {
+    if (sortField === field) {
+      setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortField(field);
+      // Süre ve Pace sütunlarında ilk tıklamada en hızlı (en düşük) dereceyi üste getir
+      const defaultAsc = ['raw_seconds', 'handicapped_seconds', 'pace_seconds', 'full_name', 'master_category'].includes(field);
+      setSortDir(defaultAsc ? 'asc' : 'desc');
+    }
+  }
+
+  const renderSortIcon = (field: SortField) => {
+    if (sortField !== field) return <span style={{ opacity: 0.35, marginLeft: '4px' }}>↕</span>;
+    return <span style={{ marginLeft: '4px', color: 'var(--kratos-red)' }}>{sortDir === 'asc' ? '▲' : '▼'}</span>;
+  };
+  
   const [chartDistance, setChartDistance] = useState<1000 | 2000 | 3000 | 5000>(2000);
   const [chartHandicap, setChartHandicap] = useState<boolean>(false);
   
@@ -281,6 +302,19 @@ export default function DashboardPage() {
       if (dateTo && w.workout_date > dateTo) return false;
       return true;
     });
+    return [...list].sort((a, b) => {
+      let comparison = 0;
+
+      if (sortField === 'full_name') {
+        comparison = (a.profiles?.full_name || '').localeCompare(b.profiles?.full_name || '', 'tr');
+      } else if (sortField === 'workout_date' || sortField === 'master_category') {
+        comparison = String(a[sortField]).localeCompare(String(b[sortField]));
+      } else {
+        comparison = Number(a[sortField]) - Number(b[sortField]);
+      }
+
+      return sortDir === 'asc' ? comparison : -comparison;
+    });
   }, [workouts, profile, selectedAthleteId, filterDistance, filterCategory, filterPoc, dateFrom, dateTo]);
 
   // Antrenör / Filtre Özet İstatistikleri
@@ -297,6 +331,59 @@ export default function DashboardPage() {
     };
   }, [filteredWorkouts]);
 
+  // Antrenör İçin Sporcu Bazlı Devamlılık ve Toplam Mesafe Özeti
+  const clubAthleteSummary = useMemo(() => {
+    if (profile?.role !== 'coach') return [];
+
+    // Tek bir sporcu seçili olsa bile kulüp genelini veya aktif tarih/mesafe filtresini baz alır
+    const baseList = workouts.filter((w) => {
+      if (filterDistance !== 'ALL' && w.distance !== Number(filterDistance)) return false;
+      if (filterCategory !== 'ALL' && w.master_category !== filterCategory) return false;
+      if (filterPoc === 'WITH' && !w.poc_image_url) return false;
+      if (filterPoc === 'WITHOUT' && w.poc_image_url) return false;
+      if (dateFrom && w.workout_date < dateFrom) return false;
+      if (dateTo && w.workout_date > dateTo) return false;
+      return true;
+    });
+
+    const map = new Map<
+      string,
+      {
+        userId: string;
+        fullName: string;
+        category: string;
+        sessionCount: number;
+        totalMeters: number;
+        lastWorkoutDate: string;
+      }
+    >();
+
+    for (const w of baseList) {
+      const existing = map.get(w.user_id);
+      if (!existing) {
+        map.set(w.user_id, {
+          userId: w.user_id,
+          fullName: w.profiles?.full_name || 'Bilinmeyen Sporcu',
+          category: w.master_category,
+          sessionCount: 1,
+          totalMeters: w.distance,
+          lastWorkoutDate: w.workout_date,
+        });
+      } else {
+        existing.sessionCount += 1;
+        existing.totalMeters += w.distance;
+        if (w.workout_date > existing.lastWorkoutDate) {
+          existing.lastWorkoutDate = w.workout_date;
+          existing.category = w.master_category;
+        }
+      }
+    }
+
+    // En yüksek toplam mesafe çekenden en düşüğe doğru sırala
+    return Array.from(map.values()).sort((a, b) => b.totalMeters - a.totalMeters);
+  }, [workouts, profile, filterDistance, filterCategory, filterPoc, dateFrom, dateTo]);
+
+  
   // Grafik Verisi (Sporcunun kendisi veya antrenörün seçtiği tek sporcu)
   const chartWorkouts = useMemo(() => {
     const targetId = profile?.role === 'coach' ? selectedAthleteId : profile?.id;
@@ -569,23 +656,90 @@ export default function DashboardPage() {
           </div>
         )}
 
+        {/* ANTRENÖR KULÜP GENELİ SPORCU DEVAMLILIK TABLOSU */}
+        {profile.role === 'coach' && clubAthleteSummary.length > 0 && (
+          <div style={{ marginBottom: '1.25rem' }}>
+            <h4 style={{ fontSize: '0.95rem', color: 'var(--navy-primary)', marginBottom: '0.5rem' }}>
+              Kulüp Devamlılık ve Toplam Mesafe Özeti ({clubAthleteSummary.length} Sporcu)
+            </h4>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Sporcu</th>
+                    <th>Kat.</th>
+                    <th>Toplam Antrenman</th>
+                    <th>Toplam Mesafe</th>
+                    <th>Son Antrenman</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {clubAthleteSummary.map((item, idx) => (
+                    <tr
+                      key={item.userId}
+                      style={{
+                        cursor: 'pointer',
+                        background: selectedAthleteId === item.userId ? '#EFF6FF' : undefined,
+                      }}
+                      onClick={() =>
+                        setSelectedAthleteId(selectedAthleteId === item.userId ? 'ALL' : item.userId)
+                      }
+                      title="Sporcunun kayıtlarını filtrelemek için tıklayın"
+                    >
+                      <td><strong>{idx + 1}</strong></td>
+                      <td>{item.fullName}</td>
+                      <td><span className="badge">{item.category}</span></td>
+                      <td>{item.sessionCount} kayıt</td>
+                      <td className="highlight-time">{item.totalMeters.toLocaleString('tr-TR')} m</td>
+                      <td>{formatDateTR(item.lastWorkoutDate)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        
         <div className="table-wrap">
           <table>
-            <thead>
+                        <thead>
               <tr>
-                <th>Tarih</th>
-                {profile.role === 'coach' && <th>Sporcu</th>}
-                <th>Mesafe</th>
-                <th>Kat.</th>
-                <th>Ham Süre</th>
-                <th>Handikaplı</th>
-                <th>Pace</th>
-                <th>Tempo</th>
-                <th>Nabız</th>
+                <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={() => handleSort('workout_date')}>
+                  Tarih{renderSortIcon('workout_date')}
+                </th>
+                {profile.role === 'coach' && (
+                  <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={() => handleSort('full_name')}>
+                    Sporcu{renderSortIcon('full_name')}
+                  </th>
+                )}
+                <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={() => handleSort('distance')}>
+                  Mesafe{renderSortIcon('distance')}
+                </th>
+                <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={() => handleSort('master_category')}>
+                  Kat.{renderSortIcon('master_category')}
+                </th>
+                <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={() => handleSort('raw_seconds')}>
+                  Ham Süre{renderSortIcon('raw_seconds')}
+                </th>
+                <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={() => handleSort('handicapped_seconds')}>
+                  Handikaplı{renderSortIcon('handicapped_seconds')}
+                </th>
+                <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={() => handleSort('pace_seconds')}>
+                  Pace{renderSortIcon('pace_seconds')}
+                </th>
+                <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={() => handleSort('stroke_rate')}>
+                  Tempo{renderSortIcon('stroke_rate')}
+                </th>
+                <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={() => handleSort('heart_rate')}>
+                  Nabız{renderSortIcon('heart_rate')}
+                </th>
                 <th>PoC</th>
                 <th>İşlem</th>
               </tr>
             </thead>
+
             <tbody>
               {filteredWorkouts.length === 0 ? (
                 <tr>
