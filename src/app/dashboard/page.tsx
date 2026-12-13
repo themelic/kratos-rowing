@@ -292,7 +292,7 @@ export default function DashboardPage() {
 
   // Gelişmiş Filtrelenmiş Kayıtlar
   const filteredWorkouts = useMemo(() => {
-     const list = workouts.filter((w) => {
+    const list = workouts.filter((w) => {
       if (profile?.role === 'coach' && selectedAthleteId !== 'ALL' && w.user_id !== selectedAthleteId) return false;
       if (filterDistance !== 'ALL' && w.distance !== Number(filterDistance)) return false;
       if (filterCategory !== 'ALL' && w.master_category !== filterCategory) return false;
@@ -302,20 +302,25 @@ export default function DashboardPage() {
       if (dateTo && w.workout_date > dateTo) return false;
       return true;
     });
+
     return [...list].sort((a, b) => {
       let comparison = 0;
 
       if (sortField === 'full_name') {
-        comparison = (a.profiles?.full_name || '').localeCompare(b.profiles?.full_name || '', 'tr');
+        const nameA = a.profiles?.full_name || '';
+        const nameB = b.profiles?.full_name || '';
+        comparison = nameA.localeCompare(nameB, 'tr');
       } else if (sortField === 'workout_date' || sortField === 'master_category') {
-        comparison = String(a[sortField]).localeCompare(String(b[sortField]));
+        comparison = String(a[sortField] || '').localeCompare(String(b[sortField] || ''));
       } else {
-        comparison = Number(a[sortField]) - Number(b[sortField]);
+        const numA = parseFloat(String(a[sortField])) || 0;
+        const numB = parseFloat(String(b[sortField])) || 0;
+        comparison = numA - numB;
       }
 
       return sortDir === 'asc' ? comparison : -comparison;
     });
-  }, [workouts, profile, selectedAthleteId, filterDistance, filterCategory, filterPoc, dateFrom, dateTo]);
+  }, [workouts, profile, selectedAthleteId, filterDistance, filterCategory, filterPoc, dateFrom, dateTo, sortField, sortDir]);
 
   // Antrenör / Filtre Özet İstatistikleri
   const summaryStats = useMemo(() => {
